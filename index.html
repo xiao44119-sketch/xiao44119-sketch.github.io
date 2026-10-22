@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6f1">
+  <title>骁清 Finn · 孟乐的数字岛屿 | AI实践者的纸上剧场</title>
+  <meta name="description" content="我是孟乐，也叫骁清 Finn。AI 实践者、独立创作者，正在把脑子里的想法，变成人能看懂的内容和 AI 能执行的项目。">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Awwwards 级特种纸物理微纤维质感噪点滤镜 -->
+  <div class="paper-grain-overlay" aria-hidden="true"></div>
+
+  <!-- 页面顶部阅读进度条 -->
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <!-- 艺术感动态星轨与岛屿潮汐背景 -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <!-- 悬浮导航栏 -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#" aria-label="回到首页">
+        <span class="brand-text">finn<span class="brand-dot">.</span></span>
+        <span class="brand-separator">/</span>
+        <span class="brand-sub">孟乐的岛屿</span>
+      </a>
+
+      <nav class="main-nav" aria-label="页面核心导航">
+        <a href="#about" class="nav-link">关于</a>
+        <a href="#work" class="nav-link">工作现场</a>
+        <a href="#notes" class="nav-link">思考</a>
+        <a href="#life" class="nav-link">生活</a>
+        <a href="#collaborate" class="nav-link">合作</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- 登岛航线票根 (借鉴纸上剧场复古票根) -->
+        <button class="boarding-ticket-pill" id="boarding-ticket-btn" type="button" aria-label="查看登岛航线票根" title="查看登岛凭证与微信邀请">
+          <span class="ticket-teeth left"></span>
+          <span class="ticket-route">QD ➔ HZ/SZ</span>
+          <span class="ticket-divider">|</span>
+          <span class="ticket-label">登岛票根</span>
+          <span class="ticket-badge">凭</span>
+          <span class="ticket-teeth right"></span>
+        </button>
+
+        <!-- 青岛海岸潮汐与海浪声景 (听海环境白噪音) -->
+        <button class="ambient-surf-pill" id="ambient-toggle" type="button" aria-label="切换青岛海岸潮汐声景" title="青岛海岸潮汐白噪音 开/关">
+          <span class="surf-wave-icon" aria-hidden="true">
+            <span class="surf-bar b1"></span>
+            <span class="surf-bar b2"></span>
+            <span class="surf-bar b3"></span>
+          </span>
+          <span class="surf-label">听海</span>
+        </button>
+
+        <!-- 音效开关 -->
+        <button class="icon-button" id="sound-toggle" type="button" aria-label="切换微交互音效" title="微交互音效 开/关">
+          <svg class="sound-icon-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="sound-icon-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <!-- 主题切换 (日出白纸 / 深夜星屿) -->
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="切换昼夜主题" title="切换昼夜模式">
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- GitHub 个人主页 -->
+        <a class="icon-button" href="https://github.com/xiao44119-sketch" target="_blank" rel="noopener noreferrer" aria-label="访问 Finn 的 GitHub" title="GitHub: @xiao44119-sketch">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+        </a>
+
+        <!-- 聊聊合作 CTA -->
+        <a class="nav-contact-btn" href="#contact">
+          <span>聊聊合作</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero 核心首屏：纸上剧场序幕 -->
+    <section class="hero-section" id="about">
+      <div class="container hero-container">
+        <div class="hero-meta-bar">
+          <div class="hero-motto">
+            <span class="motto-tag">THEATRE 01</span>
+            <span class="motto-text">AI 实践者的纸上剧场 · INDEPENDENT MIND</span>
+          </div>
+          <div class="status-badge" title="当前状态">
+            <span class="status-pulse"></span>
+            <span class="status-text">开放交流与项目合作</span>
+          </div>
+        </div>
+
+        <div class="hero-grid">
+          <!-- 左侧：核心理念与戏剧化开幕 -->
+          <div class="hero-content">
+            <div class="hero-greeting">
+              <span class="wave-icon">✦</span>
+              <span>嗨，我是孟乐。也可以叫我骁清 / Finn。</span>
+            </div>
+
+            <h1 class="hero-title">
+              让想法被理解，<br>
+              也被<span class="accent-word">实现<span class="accent-brush"></span>。</span>
+            </h1>
+
+            <p class="hero-description">
+              一个在 AI、产品与表达之间持续探索的人。<br class="hide-mobile">
+              把脑子里的东西，变成人能看懂的内容，<br class="hide-mobile">
+              和 AI 能执行的项目。
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#work">
+                <span>掀幕，走进工作现场</span>
+                <span class="btn-arrow">↘</span>
+              </a>
+              <button class="btn btn-secondary" type="button" id="btn-hero-ticket">
+                <span>出示登岛票根</span>
+                <span class="ticket-mark">🎟</span>
+              </button>
+            </div>
+
+            <!-- 地理与坐标栏 -->
+            <div class="hero-location-bar">
+              <div class="loc-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span>山东临沂 · 求学青岛</span>
+              </div>
+              <span class="loc-divider">/</span>
+              <div class="loc-item">
+                <span class="radar-dot"></span>
+                <span>关注杭州、深圳的合作机会</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧：艺术级 3D 悬浮透视名片 (带手作纸胶带) -->
+          <div class="hero-card-wrapper">
+            <!-- 纸胶带装饰 -->
+            <div class="washi-tape hero-tape"></div>
+
+            <div class="identity-card" id="identity-card" aria-label="Finn 个人立体名片">
+              <!-- 光泽反光层 -->
+              <div class="card-glare" aria-hidden="true"></div>
+
+              <div class="card-header">
+                <span class="card-series">FIELD NOTES / 001</span>
+                <span class="card-state">
+                  持续生长中
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                </span>
+              </div>
+
+              <div class="card-main-visual">
+                <div class="card-big-name">
+                  Finn<span class="star-accent">✳</span>
+                </div>
+                <div class="card-cn-name">骁清 · 孟乐</div>
+              </div>
+
+              <div class="card-divider-line"></div>
+
+              <blockquote class="card-quote">
+                “保持真实。<br>让热爱有回响。”
+              </blockquote>
+
+              <div class="card-footer">
+                <div class="card-roles">
+                  <span>AI EXPLORER</span>
+                  <span>VIBE CODER</span>
+                  <span>IP CREATOR</span>
+                </div>
+
+                <!-- 盖印印章 (可点击交互) -->
+                <div class="card-stamp" id="stamp-interactive" role="button" tabindex="0" title="点击盖下真实印记">
+                  <div class="stamp-inner">
+                    <span class="stamp-sub">KEEP</span>
+                    <span class="stamp-main">real.</span>
+                  </div>
+                  <div class="stamp-sparkle" aria-hidden="true">✦</div>
+                </div>
+              </div>
+
+              <!-- 悬浮实时时钟与生活微信息 -->
+              <div class="card-live-meta">
+                <span class="live-clock" id="live-clock">青岛 15:40 GMT+8</span>
+                <span class="live-dot-sep">·</span>
+                <span class="live-mood">创作进行时</span>
+                <span class="live-dot-sep">·</span>
+                <button class="card-surf-btn" id="card-surf-btn" type="button" title="点击伴随青岛潮汐声景阅读">
+                  <span class="surf-dot"></span>
+                  <span class="card-surf-text">潮汐声景</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部引导滚动提示 -->
+        <div class="hero-scroll-indicator">
+          <span class="indicator-quote">好奇心驱动，行动中校准。</span>
+          <a class="scroll-down-btn" href="#work" aria-label="走进工作现场">
+            <span>五扇门，打开同一个工作现场</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <polyline points="19 12 12 19 5 12"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 认识我 (Quick Introduction) -->
+    <section class="section intro-section" id="intro">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">
+            <span class="sec-num">01</span>
+            <span class="sec-slash">/</span>
+            <span class="sec-label">A QUICK INTRODUCTION</span>
+          </div>
+          <h2 class="section-title">三十秒，认识我。</h2>
+        </div>
+
+        <div class="intro-grid">
+          <div class="intro-aside">
+            <div class="intro-quote-card">
+              <div class="washi-tape card-tape-center"></div>
+              <p class="intro-large-text">
+                我每天与不同的<br>
+                <strong>AI Agent 协作</strong>，<br>
+                也在练习一件<br>
+                <span class="highlight-text">更长久的事。</span>
+              </p>
+              <div class="quote-signature">
+                <span class="sig-line"></span>
+                <span>Finn's Manifesto</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="intro-main">
+            <h3 class="body-lead">把感受说清楚，把想法做具体。</h3>
+            <div class="body-text-flow">
+              <p>
+                多窗口、多任务并行，新模型上线会去试，工具有活动也会研究。工具之外，我更在意它能帮我完成什么：推进一个 Vibe Coding 项目，把一段经历写成内容，让一个模糊的念头变成可以验证的东西。
+              </p>
+              <p>
+                我正在建立自己的个人 IP，也在做游戏直播。辩论、写作和直播，让我持续练习表达；产品与 AI，让表达有机会变成现实。
+              </p>
+            </div>
+
+            <!-- 核心标签阵列 -->
+            <div class="tags-container" aria-label="专业领域标签">
+              <span class="tag-pill" data-cat="ai"><span class="tag-dot"></span>AI 应用实践</span>
+              <span class="tag-pill" data-cat="code"><span class="tag-dot"></span>Vibe Coding</span>
+              <span class="tag-pill" data-cat="ip"><span class="tag-dot"></span>个人 IP 沉淀</span>
+              <span class="tag-pill" data-cat="stream"><span class="tag-dot"></span>游戏直播二创</span>
+              <span class="tag-pill" data-cat="company"><span class="tag-dot"></span>一人公司探索</span>
+            </div>
+
+            <!-- 复制个人介绍模块 -->
+            <div class="intro-copy-box">
+              <div class="copy-box-header">
+                <div class="copy-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                  <span>带走一段自我介绍</span>
+                </div>
+                <span class="copy-badge">适合商务/社交引荐</span>
+              </div>
+              <p class="copy-content" id="intro-bio-text">
+                我是孟乐，也叫骁清 Finn。目前在探索 AI 应用、Vibe Coding 和个人 IP：把想法整理成人能理解的内容，再写成 AI 能协助执行的方案。平时喜欢辩论、阅读、咖啡和调酒。欢迎聊具体的项目，也欢迎交流真实的经历。
+              </p>
+              <div class="copy-box-footer">
+                <button class="btn btn-sm btn-outline" type="button" id="btn-copy-intro">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span>一键复制此段介绍</span>
+                </button>
+                <span class="copy-hint">复制后可直接发送到微信或即时通讯</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 场景快速引导手账卡片 -->
+        <div class="context-routes">
+          <a href="#life" class="route-card">
+            <div class="route-header">
+              <span class="route-tag">刚刚加上好友</span>
+              <span class="route-arrow">↗</span>
+            </div>
+            <strong class="route-title">先认识屏幕之外的我</strong>
+            <p class="route-desc">咖啡、调酒、辩论与真实经历</p>
+          </a>
+
+          <a href="#work" class="route-card">
+            <div class="route-header">
+              <span class="route-tag">你也在做 AI 与产品</span>
+              <span class="route-arrow">↗</span>
+            </div>
+            <strong class="route-title">推门进入五个工作现场</strong>
+            <p class="route-desc">看产物、看返工、看取舍</p>
+          </a>
+
+          <a href="#collaborate" class="route-card">
+            <div class="route-header">
+              <span class="route-tag">想谈一个具体项目</span>
+              <span class="route-arrow">↗</span>
+            </div>
+            <strong class="route-title">直接看合作方向与模式</strong>
+            <p class="route-desc">四步闭环，把念头做成可验证版本</p>
+          </a>
+        </div>
+
+        <!-- 01.1 专业资质与认证展台入口：低调收敛的特种纸折痕长条卡片 -->
+        <div class="credentials-badge-entry" id="open-credentials-modal" role="button" tabindex="0" aria-label="展开查看专业资质与实战认证凭证">
+          <div class="badge-entry-left">
+            <span class="badge-emblem">✦</span>
+            <div class="badge-text-group">
+              <div class="badge-main-line">
+                <span class="badge-title">专业资质与官方实战认证</span>
+                <span class="badge-en">OFFICIAL CREDENTIALS</span>
+                <span class="badge-counter-pill">10 项已通关 · 官方验证</span>
+              </div>
+              <p class="badge-desc">已取得 8 项阿里云 Clouder 开发者认证（4 门满分）及 2 项华为云 AI 微认证，涵盖 Agent、RAG、视觉与云底座</p>
+            </div>
+          </div>
+          <div class="badge-entry-right">
+            <span class="badge-action-label">探索数字凭证柜</span>
+            <span class="badge-arrow">→</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 五拱工作现场：纸上剧场舞台 (The Island Workshops) -->
+    <section class="section work-section" id="work">
+      <div class="container">
+        <div class="section-header-flex">
+          <div>
+            <div class="section-eyebrow">
+              <span class="sec-num">02</span>
+              <span class="sec-slash">/</span>
+              <span class="sec-label">FIVE WORKSHOP ARCHES · 纸上剧场</span>
+            </div>
+            <h2 class="section-title">五扇拱门，打开同一个工作现场。</h2>
+            <p class="section-subtitle">从内容工作流到互动产品，看看你现在最想解决哪件事。</p>
+          </div>
+          <div class="work-header-meta">
+            <button class="stage-toggle-btn" id="stage-all-btn" type="button">
+              <span>全景拱门视图</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 五扇纸雕拱门总览舞台 (The Five Arches Overview) -->
+        <div class="theatre-stage" id="theatre-stage">
+          <div class="stage-banner">
+            <span class="stage-motto">五个工作现场，正在开幕</span>
+            <span class="stage-hint">点击任意拱门推门进入对应工坊</span>
+          </div>
+
+          <div class="five-arches-grid">
+            <!-- 拱门 1: 剪报与口播室 -->
+            <div class="arch-door" data-arch="1" role="button" tabindex="0">
+              <div class="arch-frame">
+                <div class="arch-keystone">01</div>
+                <div class="arch-scenery scenery-koubo">
+                  <div class="paper-badge new-badge">NEW</div>
+                  <div class="scenery-papers">
+                    <div class="sheet sheet-3"></div>
+                    <div class="sheet sheet-2"></div>
+                    <div class="sheet sheet-1">
+                      <span class="paper-title">AI-Koubo</span>
+                      <span class="paper-line"></span>
+                      <span class="paper-line short"></span>
+                    </div>
+                  </div>
+                  <div class="paper-mic-icon">🎙</div>
+                </div>
+              </div>
+              <div class="arch-caption">
+                <span class="arch-num">01</span>
+                <span class="arch-name">剪报与口播室</span>
+                <span class="arch-desc">让表达进入自动化生产</span>
+              </div>
+            </div>
+
+            <!-- 拱门 2: 空间构建台 -->
+            <div class="arch-door" data-arch="2" role="button" tabindex="0">
+              <div class="arch-frame">
+                <div class="arch-keystone">02</div>
+                <div class="arch-scenery scenery-space">
+                  <div class="paper-orbit orbit-small"></div>
+                  <div class="paper-orbit orbit-big"></div>
+                  <div class="paper-planet"></div>
+                  <div class="paper-typography">
+                    <span>SPACE</span>
+                    <em>星港/冰藏</em>
+                  </div>
+                </div>
+              </div>
+              <div class="arch-caption">
+                <span class="arch-num">02</span>
+                <span class="arch-name">空间构建台</span>
+                <span class="arch-desc">把知识变成可漫游的展厅</span>
+              </div>
+            </div>
+
+            <!-- 拱门 3: 价值实验室 -->
+            <div class="arch-door" data-arch="3" role="button" tabindex="0">
+              <div class="arch-frame">
+                <div class="arch-keystone">03</div>
+                <div class="arch-scenery scenery-social">
+                  <div class="paper-question-monolith">?</div>
+                  <div class="paper-heart">安心答</div>
+                  <div class="paper-pedestal"></div>
+                </div>
+              </div>
+              <div class="arch-caption">
+                <span class="arch-num">03</span>
+                <span class="arch-name">价值实验室</span>
+                <span class="arch-desc">青少年心理支持与商业伦理</span>
+              </div>
+            </div>
+
+            <!-- 拱门 4: 原生开发台 -->
+            <div class="arch-door" data-arch="4" role="button" tabindex="0">
+              <div class="arch-frame">
+                <div class="arch-keystone">04</div>
+                <div class="arch-scenery scenery-dev">
+                  <div class="paper-blueprint-grid"></div>
+                  <div class="paper-code-block">
+                    <span>人海冲锋</span>
+                    <em>Canvas Engine</em>
+                  </div>
+                  <div class="paper-ruler"></div>
+                </div>
+              </div>
+              <div class="arch-caption">
+                <span class="arch-num">04</span>
+                <span class="arch-name">原生开发台</span>
+                <span class="arch-desc">小游戏、Agent与本地推广</span>
+              </div>
+            </div>
+
+            <!-- 拱门 5: 真实生活角 -->
+            <div class="arch-door" data-arch="5" role="button" tabindex="0">
+              <div class="arch-frame">
+                <div class="arch-keystone">05</div>
+                <div class="arch-scenery scenery-life">
+                  <div class="paper-coffee-cup">☕</div>
+                  <div class="paper-shaker">🍸 金巴黎</div>
+                  <div class="paper-board">🛹</div>
+                </div>
+              </div>
+              <div class="arch-caption">
+                <span class="arch-num">05</span>
+                <span class="arch-name">真实生活角</span>
+                <span class="arch-desc">咖啡、调酒、辩论与工作现场</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 舞台底部阶梯阴影 -->
+          <div class="stage-steps-base">
+            <div class="step-tier tier-1"></div>
+            <div class="step-tier tier-2"></div>
+            <div class="step-stairs-center"></div>
+          </div>
+        </div>
+
+        <!-- 详细工坊工作台展厅 (Detailed Workshop Studio View) -->
+        <div class="workshop-studio-view" id="workshop-studio" style="display: none;">
+          <div class="studio-header">
+            <button class="btn-back-overview" id="btn-back-overview" type="button">
+              <span class="arrow">←</span>
+              <span>回到全景拱门</span>
+            </button>
+            <div class="studio-pagination">
+              <span class="studio-ch-indicator" id="studio-ch-indicator">01 / 05</span>
+              <strong class="studio-current-title" id="studio-current-title">剪报与口播室</strong>
+            </div>
+            <div class="studio-nav-arrows">
+              <button class="studio-arrow" id="studio-prev-btn" type="button" aria-label="上一个现场">←</button>
+              <button class="studio-arrow" id="studio-next-btn" type="button" aria-label="下一个现场">→</button>
+            </div>
+          </div>
+
+          <!-- 核心：产物 / 返工 / 取舍 真实三重视角 Tab (借鉴纸上剧场实测精髓) -->
+          <div class="perspective-container">
+            <div class="perspective-nav">
+              <span class="persp-hint">真实度视角切换：</span>
+              <div class="persp-tabs" id="persp-tabs">
+                <button class="persp-tab active" data-persp="output" type="button">
+                  <span class="tab-idx">01</span>
+                  <span class="tab-txt">看产物</span>
+                </button>
+                <button class="persp-tab" data-persp="rework" type="button">
+                  <span class="tab-idx">02</span>
+                  <span class="tab-txt">看返工</span>
+                </button>
+                <button class="persp-tab" data-persp="tradeoff" type="button">
+                  <span class="tab-idx">03</span>
+                  <span class="tab-txt">看取舍</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 动态工作台展示屏 -->
+            <div class="studio-display-panel" id="studio-display-panel">
+              <!-- 动态注入工坊内容 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 个人数字岛屿演化归档条 -->
+        <div class="archive-bar">
+          <div class="archive-info">
+            <span class="archive-eyebrow">DIGITAL ISLAND ITERATIONS</span>
+            <p class="archive-text">这座数字岛屿本身，也是持续迭代的实验品。</p>
+          </div>
+          <div class="archive-links">
+            <a class="archive-link" href="https://3e4fde108abe4bada239ade55f3aef02.app.workbuddy.link" target="_blank" rel="noopener noreferrer">
+              <span>内容版个人站</span>
+              <span class="arrow">↗</span>
+            </a>
+            <a class="archive-link" href="https://92aa4b8e4ac140ee9e7f5a7f2a8043a8.app.workbuddy.link" target="_blank" rel="noopener noreferrer">
+              <span>星系交互版</span>
+              <span class="arrow">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 表达与思考 (Notes on Expression) -->
+    <section class="section notes-section" id="notes">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">
+            <span class="sec-num">03</span>
+            <span class="sec-slash">/</span>
+            <span class="sec-label">NOTES ON EXPRESSION</span>
+          </div>
+          <h2 class="section-title">表达，是我的长期练习。</h2>
+        </div>
+
+        <!-- 核心理念展台 -->
+        <div class="manifesto-card">
+          <div class="washi-tape card-tape-right"></div>
+          <div class="manifesto-meta">
+            <span class="manifesto-pill">CORE BELIEF · N° 01</span>
+            <span class="manifesto-hint">语言是全损压缩，意图是行动解压</span>
+          </div>
+          <h3 class="manifesto-heading">
+            过去，把自己压缩成内容。<br>
+            现在，也把意图写成行动。
+          </h3>
+
+          <!-- 双层压缩交互模型图解 -->
+          <div class="compression-model-grid">
+            <div class="model-box model-human">
+              <div class="model-badge">FOR PEOPLE / 给人理解</div>
+              <h4 class="model-flow">经验 <span>→</span> 内容 <span>→</span> 连接</h4>
+              <p class="model-desc">
+                把脑海里的感受、经历和判断梳理清晰，让别人知道我是谁、相信什么，也有机会接住彼此的脆弱与真诚。
+              </p>
+            </div>
+
+            <div class="model-box model-ai">
+              <div class="model-badge">WITH AI / 与 AI 协作</div>
+              <h4 class="model-flow">意图 <span>→</span> Prompt <span>→</span> 实现</h4>
+              <p class="model-desc">
+                把目标、上下文、约束和交付标准拆解透彻，通过追问与反馈闭环，校准彼此对任务的理解，把模糊念头做成作品。
+              </p>
+            </div>
+          </div>
+
+          <div class="manifesto-quote-banner">
+            <p>两层压缩都练好了，表达才真正从“被看见”走向<span class="accent-highlight">“被实现”</span>。</p>
+          </div>
+        </div>
+
+        <!-- 4 篇精选随笔手账 (Magazine Essays) -->
+        <div class="essays-grid">
+          <article class="essay-card">
+            <div class="essay-header">
+              <span class="essay-num">01</span>
+              <span class="essay-readtime">2 min read</span>
+            </div>
+            <h4 class="essay-title">好好表达，是先认真对待自己。</h4>
+            <div class="essay-excerpt">
+              <p>过去我常常把事情往心里憋，看起来没起冲突，内心却越来越累。后来才发现，表达出边界，才有机会真正了解彼此。</p>
+              <p>不表达，需求就容易被忽略；说得不清楚，对方就会用自己的经历替你填空。无论是争取合理权益，还是告诉亲近的人“我今天很难受，能不能先听我说十分钟”，表达都在给对方一个理解你的入口。</p>
+            </div>
+            <div class="essay-pullquote">
+              “表达不只是为了清晰，更是因为自己的感受值得被认真对待。”
+            </div>
+          </article>
+
+          <article class="essay-card">
+            <div class="essay-header">
+              <span class="essay-num">02</span>
+              <span class="essay-readtime">2 min read</span>
+            </div>
+            <h4 class="essay-title">先对齐理解，再开始努力。</h4>
+            <div class="essay-excerpt">
+              <p>有一次接到工作任务，我直接闷头去做。自己觉得成果不错，交付时才发现，和对方想要的完全不是一回事。</p>
+              <p>那次经历让我养成一个习惯：先复述目标、对象、交付形式和验收标准，再去执行。努力需要方向，清晰来自反复校准。</p>
+            </div>
+            <div class="essay-callout-code">
+              <code>“我理解这次要为谁解决什么问题，最后交付什么。哪些条件必须满足？我先做一个小版本，确认方向后再继续。”</code>
+            </div>
+          </article>
+
+          <article class="essay-card">
+            <div class="essay-header">
+              <span class="essay-num">03</span>
+              <span class="essay-readtime">3 min read</span>
+            </div>
+            <h4 class="essay-title">从游戏玩家，到直播间里的创造者。</h4>
+            <div class="essay-excerpt">
+              <p>兼职做游戏主播打《无畏契约》时感受尤其明显：当我需要把局况、细节和判断当场讲出来，我也在更认真地观察自己怎么做决定。</p>
+              <p>心里的声音常常很杂。表达出来，就能看到那个瞬间最真实的判断。判断错了也没关系，复盘、吸收，再进步。</p>
+            </div>
+            <div class="essay-pullquote">
+              “表达让一场属于自己的单机游戏，变成了大家也能参与的内容。”
+            </div>
+          </article>
+
+          <article class="essay-card">
+            <div class="essay-header">
+              <span class="essay-num">04</span>
+              <span class="essay-readtime">3 min read</span>
+            </div>
+            <h4 class="essay-title">Prompt 的精度，来自你对问题的理解。</h4>
+            <div class="essay-excerpt">
+              <p>每天和不同的 AI Agent 打交道，让我直观地感受到：说清楚问题，本身就是工作最重要的部分。</p>
+              <p>模糊的需求，容易换来一个“看起来完成了”的答案。目标、上下文、约束、示例与验收标准，能让协作更具体。</p>
+            </div>
+            <div class="essay-pullquote">
+              “我练习的不是一句万能咒语，而是拆解问题的深度和对结果的品味。”
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 生活的手感 (The Person Behind Projects - Bento Grid) -->
+    <section class="section life-section" id="life">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">
+            <span class="sec-num">04</span>
+            <span class="sec-slash">/</span>
+            <span class="sec-label">THE PERSON BEHIND THE PROJECTS</span>
+          </div>
+          <h2 class="section-title">项目之外，也有生活。</h2>
+        </div>
+
+        <div class="life-bento-grid">
+          <!-- Bento 1: 精神底色 -->
+          <div class="bento-card bento-hero">
+            <div class="washi-tape card-tape-left"></div>
+            <div class="bento-inner">
+              <span class="bento-tag">PROFILE & MINDSET</span>
+              <h3 class="bento-title">
+                保持好奇，<br>
+                也保持<span class="accent-word">真实。</span>
+              </h3>
+              <p class="bento-text">
+                INFP、天蝎，“识趣”是我给自己的一个关键词。喜欢理解人，也在学习更清晰地表达自己。愿意走慢一点，但希望一直往前走。
+              </p>
+              <div class="bento-action-row">
+                <a class="btn btn-sm btn-outline" href="https://mcn2lo0msjd0.feishu.cn/docx/GuckdW8N6oVWa9xXtzycDB9Tn8e" target="_blank" rel="noopener noreferrer">
+                  <span>漫游我的飞书个人档案</span>
+                  <span class="btn-arrow">↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bento 2: 思考与思辨 -->
+          <div class="bento-card bento-item">
+            <div class="bento-inner">
+              <div class="bento-top">
+                <span class="bento-index">01 / 思考与表达</span>
+                <span class="bento-icon">✦</span>
+              </div>
+              <h4 class="bento-heading">辩论 · 阅读 · 写作</h4>
+              <p class="bento-desc">
+                大学辩论与网辩的经历，训练我快速梳理逻辑、多维理解立场。喜欢小说、心理学和哲学，把感悟变成随笔。
+              </p>
+              <div class="bento-chips">
+                <span>逻辑攻防</span><span>共情拆解</span><span>书摘输出</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bento 3: 生活手感 (咖啡与调酒) -->
+          <div class="bento-card bento-item bento-sensory">
+            <div class="bento-inner">
+              <div class="bento-top">
+                <span class="bento-index">02 / 生活的手感</span>
+                <span class="bento-icon">☕</span>
+              </div>
+              <h4 class="bento-heading">咖啡 · 调酒 · 长板</h4>
+              <p class="bento-desc">
+                学过手冲拉花，持有<strong>金巴黎调酒师认证</strong>。也喜欢篮球、象棋、长板、旅行与剪辑。很多好话题，适合从一杯好咖啡开始。
+              </p>
+              <div class="flavor-badges">
+                <span class="badge-mixology">🍸 金巴黎认证</span>
+                <span class="badge-coffee">☕ 手冲拉花</span>
+                <span class="badge-skate">🛹 街头长板</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bento 4: 在场的经历 -->
+          <div class="bento-card bento-item">
+            <div class="bento-inner">
+              <div class="bento-top">
+                <span class="bento-index">03 / 在场的经历</span>
+                <span class="bento-icon">⚡</span>
+              </div>
+              <h4 class="bento-heading">走进不同的真实工作现场</h4>
+              <p class="bento-desc">
+                做过传媒主播、直播演员、兼职招聘和电商运营，也送过外卖。这些脚踏实地的经历，让我更愿意先了解一个人的具体处境，再下判断。
+              </p>
+            </div>
+          </div>
+
+          <!-- Bento 5: 相处的方式 -->
+          <div class="bento-card bento-item bento-wide">
+            <div class="bento-inner">
+              <div class="bento-top">
+                <span class="bento-index">04 / 相处的方式</span>
+                <span class="bento-icon">🤝</span>
+              </div>
+              <h4 class="bento-heading">真诚，有清晰边界，一起向前生长</h4>
+              <p class="bento-desc">
+                重视深度共情，也十分珍惜彼此的时间。希望遇到能交换具体实操经验、愿意真诚互助的朋友。受到帮助时常怀感激，有能力时也愿意给同行的人搭一把手。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 合作与沟通 (Let's Make Something Real) -->
+    <section class="section collab-section" id="collaborate">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">
+            <span class="sec-num">05</span>
+            <span class="sec-slash">/</span>
+            <span class="sec-label">LET’S MAKE SOMETHING REAL</span>
+          </div>
+          <h2 class="section-title">我们可以一起做什么？</h2>
+          <p class="collab-intro">
+            如果你也有一个想落地的念头，<br>
+            我们可以先从一个具体的问题开始。
+          </p>
+        </div>
+
+        <!-- 3 大合作方向卡片 -->
+        <div class="collab-grid">
+          <div class="collab-card">
+            <div class="collab-card-top">
+              <span class="collab-num">01 / PRODUCT</span>
+              <span class="collab-badge">原型验证</span>
+            </div>
+            <h3 class="collab-title">网站与产品原型</h3>
+            <p class="collab-desc">
+              个人主页、展示站、轻量级互动工具。把“我大概想要这样”梳理成能讨论、可点击、能体验的交互初版。
+            </p>
+            <div class="collab-target">
+              <span class="target-label">适合：</span>有具体想法，想快速跑通第一版
+            </div>
+          </div>
+
+          <div class="collab-card">
+            <div class="collab-card-top">
+              <span class="collab-num">02 / WORKFLOW</span>
+              <span class="collab-badge">效率升维</span>
+            </div>
+            <h3 class="collab-title">AI 应用与工作流</h3>
+            <p class="collab-desc">
+              一起拆解重复耗时任务，梳理工具选型、Prompt 提示词结构与自动化衔接，在具体环节验证 AI 的实用价值。
+            </p>
+            <div class="collab-target">
+              <span class="target-label">适合：</span>有实际业务场景，想减少人工内耗
+            </div>
+          </div>
+
+          <div class="collab-card">
+            <div class="collab-card-top">
+              <span class="collab-num">03 / CONTENT</span>
+              <span class="collab-badge">叙事表达</span>
+            </div>
+            <h3 class="collab-title">内容与个人表达</h3>
+            <p class="collab-desc">
+              围绕真实个人经历梳理观点、短视频脚本和叙事节奏。也欢迎交流游戏直播二创、个人 IP 的全套玩法。
+            </p>
+            <div class="collab-target">
+              <span class="target-label">适合：</span>有丰富经历，想被更多同频人理解
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 步标准化协作闭环 -->
+        <div class="process-timeline">
+          <div class="process-step">
+            <div class="step-circle">01</div>
+            <h4 class="step-title">先听你说</h4>
+            <p class="step-desc">梳理场景、核心目标与手头已有材料</p>
+          </div>
+          <div class="process-step">
+            <div class="step-circle">02</div>
+            <h4 class="step-title">对齐问题</h4>
+            <p class="step-desc">确认边界、时间约束与明确验收标准</p>
+          </div>
+          <div class="process-step">
+            <div class="step-circle">03</div>
+            <h4 class="step-title">做小版本</h4>
+            <p class="step-desc">用快速产出的可体验原型确认方向</p>
+          </div>
+          <div class="process-step">
+            <div class="step-circle">04</div>
+            <h4 class="step-title">反馈迭代</h4>
+            <p class="step-desc">基于真实验收反馈，稳步推进下一步</p>
+          </div>
+        </div>
+
+        <!-- 创新交互：合作意向快速拼装器 (Collab Kickstart) -->
+        <div class="collab-builder-box">
+          <div class="builder-header">
+            <div class="builder-title">
+              <span class="builder-icon">✨</span>
+              <strong>合作意向拼装器</strong>
+            </div>
+            <span class="builder-sub">勾选你的想法，为你一键生成发给 Finn 的初次打招呼文案</span>
+          </div>
+
+          <div class="builder-form">
+            <div class="form-row">
+              <label class="form-label">我想探索的方向：</label>
+              <div class="options-pills" id="collab-direction-options">
+                <button type="button" class="opt-pill active" data-dir="原型开发与网站">原型开发与网站</button>
+                <button type="button" class="opt-pill" data-dir="AI 自动化工作流">AI 自动化工作流</button>
+                <button type="button" class="opt-pill" data-dir="内容叙事与短视频">内容叙事与短视频</button>
+                <button type="button" class="opt-pill" data-dir="同频交流与交个朋友">同频交流交朋友</button>
+              </div>
+            </div>
+
+            <div class="form-row form-row-inline">
+              <div class="input-group">
+                <label for="visitor-name">如何称呼你：</label>
+                <input type="text" id="visitor-name" placeholder="例如：林同学 / 某创业团队" value="" maxlength="20">
+              </div>
+              <div class="input-group">
+                <label for="visitor-topic">想聊的具体想法：</label>
+                <input type="text" id="visitor-topic" placeholder="例如：想给自己的项目做一个展示原型" value="" maxlength="50">
+              </div>
+            </div>
+
+            <div class="builder-preview-area">
+              <div class="preview-label">生成文案预览：</div>
+              <div class="preview-box" id="builder-preview-text">
+                嗨 Finn，我是朋友，在你的个人网站上看到了关于【原型开发与网站】的内容，想和你聊聊：近期想探讨一个具体想法。方便时聊聊！
+              </div>
+              <div class="preview-actions">
+                <button class="btn btn-sm btn-primary" type="button" id="btn-copy-collab">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span>复制这条打招呼文案</span>
+                </button>
+                <a class="btn btn-sm btn-outline" href="#contact">去加微信 / 邮件发送 ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="caption-note">合作范围、时间与费用均可根据实际需求量身沟通。也真诚欢迎技术伙伴、创作者与创业者交流经验、共同探索。</p>
+      </div>
+    </section>
+
+    <!-- 06 航线连接 / 联系与社交 (Contact & Network) -->
+    <section class="contact-section" id="contact">
+      <div class="container contact-container">
+        <div class="contact-grid">
+          <!-- 左侧：意境与直接联系方式 -->
+          <div class="contact-main">
+            <div class="section-eyebrow contact-eyebrow">
+              <span class="beacon-dot"></span>
+              <span>A NEW CONVERSATION STARTS HERE</span>
+            </div>
+
+            <h2 class="contact-heading">
+              岛屿之间，<br>
+              总能<span class="accent-gradient">连成航线。</span>
+            </h2>
+
+            <p class="contact-lead">
+              聊一个项目、交换一个想法，<br>
+              或者只是说一句：很高兴认识你。
+            </p>
+
+            <div class="contact-actions-row">
+              <button class="btn btn-contact-primary" type="button" data-wechat-copy title="复制微信号">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <span>复制微信号</span>
+                <span class="btn-arrow">↗</span>
+              </button>
+
+              <a class="btn btn-contact-secondary" href="mailto:xiao44119@gmail.com" title="发一封邮件">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                <span>发一封邮件</span>
+                <span class="btn-arrow">↗</span>
+              </a>
+            </div>
+
+            <div class="contact-direct-info">
+              <div class="direct-item">
+                <span class="direct-label">微信 ID</span>
+                <span class="direct-val selectable-text" id="wechat-val">18300425760</span>
+              </div>
+              <div class="direct-item">
+                <span class="direct-label">电子邮箱</span>
+                <a class="direct-val" href="mailto:xiao44119@gmail.com">xiao44119@gmail.com</a>
+              </div>
+            </div>
+
+            <div class="social-links-row">
+              <a class="social-chip" href="https://github.com/xiao44119-sketch" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                <span>GitHub / xiao44119-sketch</span>
+                <span class="ext-arrow">↗</span>
+              </a>
+              <a class="social-chip" href="https://mcn2lo0msjd0.feishu.cn/docx/GuckdW8N6oVWa9xXtzycDB9Tn8e" target="_blank" rel="noopener noreferrer">
+                <span>飞书个人档案</span>
+                <span class="ext-arrow">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 右侧：艺术级微信二维码卡片与提示 -->
+          <div class="contact-side">
+            <div class="qr-showcase-card" id="qr-card">
+              <div class="qr-card-header">
+                <div class="user-avatar-badge">
+                  <div class="avatar-initial">F</div>
+                  <div class="avatar-meta">
+                    <strong class="user-nickname">方木 Finn</strong>
+                    <span class="user-region">青岛 / 临沂</span>
+                  </div>
+                </div>
+                <span class="qr-zoom-hint" title="点击放大查看">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                </span>
+              </div>
+
+              <div class="qr-img-wrapper" id="qr-img-container" role="button" tabindex="0" title="点击查看大图">
+                <img src="./assets/wechat.jpg" width="940" height="1485" alt="方木 Finn 微信二维码，微信号 18300425760" class="qr-image" loading="lazy">
+                <div class="qr-overlay-hover">
+                  <span>点击放大识别</span>
+                </div>
+              </div>
+
+              <div class="qr-card-footer">
+                <span class="scan-note">微信扫码 · 或长按识别</span>
+                <button class="btn-text-copy" type="button" data-wechat-copy>复制微信号 18300425760</button>
+              </div>
+            </div>
+
+            <p class="contact-polite-tip">
+              联系时告诉我怎么称呼你，<br>
+              以及你最近在忙什么有趣的事就好。
+            </p>
+
+            <a class="contact-github-badge" href="https://github.com/xiao44119-sketch" target="_blank" rel="noopener noreferrer" title="访问 GitHub 源码与开源实践">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+              </svg>
+              <span>GitHub: @xiao44119-sketch ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="site-footer">
+    <div class="container footer-container">
+      <div class="footer-brand-wrap">
+        <a class="footer-brand" href="#">finn<span class="brand-dot">.</span></a>
+        <span class="footer-copy">© 2026 骁清 Finn · 诗意地前行，真实地生长。</span>
+      </div>
+
+      <div class="footer-links-wrap">
+        <span class="footer-quote">把感受说清楚，把想法做具体。</span>
+        <a href="https://github.com/xiao44119-sketch" target="_blank" rel="noopener noreferrer" class="footer-github-link" title="GitHub: @xiao44119-sketch">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a href="#" class="back-to-top" id="back-to-top" aria-label="回到页面顶部">
+          <span>回到顶部</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 全局轻量 Toast 反馈组件 -->
+  <div id="toast" class="toast-popup" role="status" aria-live="polite">
+    <div class="toast-icon">✓</div>
+    <div class="toast-message" id="toast-msg">已成功复制</div>
+  </div>
+
+  <!-- 登岛航线票根弹窗 (Boarding Pass Modal) -->
+  <div id="ticket-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog ticket-dialog">
+      <button class="modal-close-btn" id="ticket-close-btn" type="button" aria-label="关闭票根">✕</button>
+      <div class="ticket-modal-card">
+        <!-- 票根顶部航线栏 -->
+        <div class="ticket-card-header">
+          <div class="airline-brand">
+            <span class="airline-logo">FINN ISLAND AIR</span>
+            <span class="airline-slogan">航线登岛凭证 · BOARDING PASS</span>
+          </div>
+          <span class="ticket-class">CREATOR CLASS</span>
+        </div>
+
+        <div class="ticket-body">
+          <div class="ticket-flight-info">
+            <div class="flight-city">
+              <span class="city-code">TAO</span>
+              <span class="city-name">青岛 / 临沂</span>
+            </div>
+            <div class="flight-path">
+              <span class="flight-no">FN-2026</span>
+              <div class="path-line">
+                <span class="plane-icon">✈</span>
+              </div>
+              <span class="flight-status">ON TIME / 创作中</span>
+            </div>
+            <div class="flight-city">
+              <span class="city-code">HGH</span>
+              <span class="city-name">杭州 / 深圳</span>
+            </div>
+          </div>
+
+          <div class="ticket-divider-perforated">
+            <span class="hole left-hole"></span>
+            <span class="perforated-dash"></span>
+            <span class="hole right-hole"></span>
+          </div>
+
+          <div class="ticket-guest-row">
+            <div class="guest-info">
+              <span class="field-label">PASSENGER / 登岛伙伴</span>
+              <strong class="field-value">有探索欲的你</strong>
+              <p class="guest-welcome">带着一个模糊的念头、一个真实的项目，或者一句问候来。</p>
+            </div>
+            <div class="guest-qr">
+              <img src="./assets/wechat.jpg" alt="微信二维码" class="ticket-qr-img">
+              <span class="qr-scan-label">扫码添加 Finn</span>
+            </div>
+          </div>
+
+          <div class="ticket-footer-action">
+            <div class="ticket-barcode">
+              <span class="barcode-bars">||| | | |||| || | ||| |||| | ||</span>
+              <span class="barcode-no">WX: 18300425760</span>
+            </div>
+            <button class="btn btn-sm btn-primary" type="button" data-wechat-copy>
+              <span>一键复制微信号</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 微信二维码全屏 Lightbox 弹窗 -->
+  <div id="qr-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" id="modal-close-btn" type="button" aria-label="关闭弹窗">✕</button>
+      <div class="modal-content">
+        <img src="./assets/wechat.jpg" alt="微信二维码大图" class="modal-qr-img">
+        <div class="modal-info">
+          <p>微信号：<strong>18300425760</strong></p>
+          <button class="btn btn-sm btn-primary" type="button" data-wechat-copy>点击复制微信号</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 官方认证证书展台模态框 (Official Credentials Gallery Modal) -->
+  <div id="credentials-modal" class="modal-backdrop credentials-backdrop" aria-hidden="true">
+    <div class="modal-dialog credentials-dialog">
+      <div class="credentials-dialog-inner">
+        <!-- 顶部标题与控制栏 -->
+        <div class="credentials-modal-header">
+          <div class="credentials-header-brand">
+            <span class="credentials-emblem">✦</span>
+            <div>
+              <div class="credentials-title-row">
+                <h3 class="credentials-modal-title">官方技术认证与专业凭证</h3>
+                <span class="credentials-count-tag">10 项已通关 · 官方验证</span>
+              </div>
+              <span class="credentials-modal-subtitle">OFFICIAL CLOUD & AI PRACTITIONER CREDENTIALS · VERIFIED VAULT</span>
+            </div>
+          </div>
+          <button class="modal-close-btn" id="credentials-close-btn" type="button" aria-label="关闭凭证展台">✕</button>
+        </div>
+
+        <!-- 筛选分类标签栏 Filter Tabs -->
+        <div class="credentials-filter-bar" role="tablist" aria-label="凭证分类筛选">
+          <button class="filter-tab active" data-filter="all" role="tab" aria-selected="true">全部凭证 (10)</button>
+          <button class="filter-tab" data-filter="agent" role="tab" aria-selected="false">智能体与 RAG (4)</button>
+          <button class="filter-tab" data-filter="vision" role="tab" aria-selected="false">多模态与视觉 (3)</button>
+          <button class="filter-tab" data-filter="cloud" role="tab" aria-selected="false">云底座与架构 (3)</button>
+        </div>
+
+        <!-- 证书网格展示区 Grid -->
+        <div class="credentials-grid" id="credentials-grid">
+          <!-- 由 JS 渲染 10 张卡片 -->
+        </div>
+
+        <!-- 底部说明与注记 -->
+        <div class="credentials-footer-note">
+          <div class="note-left">
+            <span class="verified-icon">🛡️</span>
+            <span>全部凭证均经官方实名账号通关验证，点击卡片可调出原图级大图与证书编号查验。</span>
+          </div>
+          <span class="note-brand">FINN'S DIGITAL ISLAND · CREDENTIAL VAULT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 证书超清大图预览灯箱 (Certificate Lightbox Modal) -->
+  <div id="cert-lightbox-modal" class="modal-backdrop cert-lightbox-backdrop" aria-hidden="true">
+    <div class="modal-dialog cert-lightbox-dialog">
+      <button class="modal-close-btn" id="cert-lightbox-close-btn" type="button" aria-label="关闭大图预览">✕</button>
+      <div class="cert-lightbox-content">
+        <div class="cert-lightbox-img-wrapper">
+          <img src="" alt="证书高清大图" id="cert-lightbox-img" class="cert-lightbox-img">
+        </div>
+        <div class="cert-lightbox-meta">
+          <div class="cert-meta-info">
+            <span class="cert-meta-org" id="cert-lightbox-org">阿里云官方认证</span>
+            <h4 class="cert-meta-title" id="cert-lightbox-title">大模型Clouder认证：基于百炼平台构建智能体应用</h4>
+            <div class="cert-meta-tags" id="cert-lightbox-tags"></div>
+          </div>
+          <div class="cert-meta-actions">
+            <span class="cert-meta-score" id="cert-lightbox-score">100 分 · 满分通过</span>
+            <a href="" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline cert-full-btn" id="cert-lightbox-full-link">
+              <span>查看 3001×2001 超清原图 ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
