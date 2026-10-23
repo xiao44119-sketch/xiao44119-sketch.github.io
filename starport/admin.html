@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>骁清 FINN · 内容后台</title>
+<style>
+  :root{--bg:#061012;--panel:#0d1619;--panel2:#111e22;--line:#1b2f35;--ink:#e6f7f6;--sub:#739995;
+        --spark:#00d4c8;--holo:#00a8ff;--warm:#2dd4bf;--ok:#5fe0a0;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0b0f14,#0d131b);color:var(--ink);
+       font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px;line-height:1.5}
+  header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+         padding:12px 18px;background:rgba(11,15,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .logo{font-weight:800;letter-spacing:.5px;font-size:16px}
+  .logo b{color:var(--spark)}
+  .logo span{color:var(--sub);font-weight:500;font-size:12px;margin-left:6px}
+  .spacer{flex:1}
+  .btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:8px 14px;border-radius:9px;
+       cursor:pointer;font-weight:600;font-size:13px;transition:.15s}
+  .btn:hover{border-color:var(--spark);color:#fff}
+  .btn.primary{background:linear-gradient(135deg,var(--spark),var(--warm));border:none;color:#1a0d05}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent}
+  nav.tabs{display:flex;gap:6px;padding:10px 18px 0;border-bottom:1px solid var(--line)}
+  .tab{padding:9px 16px;border-radius:9px 9px 0 0;border:1px solid transparent;border-bottom:none;cursor:pointer;
+       color:var(--sub);font-weight:600}
+  .tab.on{color:#fff;background:var(--panel);border-color:var(--line)}
+  main{padding:18px;max-width:1180px;margin:0 auto}
+  .pane{display:none} .pane.on{display:block}
+  .grp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  .grp-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .grp-head input.fld{flex:1;min-width:120px}
+  .grp-desc{width:100%;margin-bottom:10px}
+  .row{display:grid;grid-template-columns:1.4fr .7fr 2fr 1.1fr 1fr .4fr;gap:8px;align-items:center;margin-bottom:8px}
+  .row .cov{display:flex;align-items:center;gap:6px}
+  .row .cov img{width:34px;height:34px;border-radius:6px;border:1px solid var(--line);object-fit:cover}
+  .row.head{color:var(--sub);font-size:12px;font-weight:700}
+  input.fld,textarea.fld{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;
+       padding:8px 10px;width:100%;font:inherit;outline:none}
+  input.fld:focus,textarea.fld:focus{border-color:var(--spark)}
+  textarea.fld{resize:vertical;min-height:38px;font-size:13px}
+  .mini{padding:5px 9px;font-size:12px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--sub);cursor:pointer}
+  .mini:hover{color:#fff;border-color:var(--spark)}
+  .mini.danger:hover{border-color:var(--holo);color:var(--holo)}
+  .add{margin-top:6px}
+  .qrow{display:grid;grid-template-columns:.9fr .8fr 3fr .4fr;gap:8px;align-items:center;margin-bottom:8px}
+  .qrow.head{color:var(--sub);font-size:12px;font-weight:700}
+  .qr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .qr-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .qr-box h3{margin:0 0 4px;font-size:15px}
+  .qr-box p{margin:0 0 12px;color:var(--sub);font-size:12px}
+  .qr-drop{width:170px;height:170px;margin:0 auto 10px;border:2px dashed var(--line);border-radius:12px;
+           display:flex;align-items:center;justify-content:center;color:var(--sub);cursor:pointer;overflow:hidden;background:var(--panel2)}
+  .qr-drop img{width:100%;height:100%;object-fit:contain}
+  .qr-drop:hover{border-color:var(--spark)}
+  .hint{color:var(--sub);font-size:12px;margin:4px 0 14px}
+  .banner{background:linear-gradient(120deg,rgba(255,90,31,.12),rgba(255,59,92,.08));border:1px solid var(--line);
+          border-left:3px solid var(--spark);border-radius:10px;padding:11px 14px;margin-bottom:16px;font-size:12.5px;line-height:1.6}
+  .banner b{color:var(--spark)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;
+         background:var(--ok);color:#06241a;padding:10px 18px;border-radius:10px;font-weight:700;
+         transition:.25s;z-index:50;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .empty{color:var(--sub);padding:30px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+  @media(max-width:760px){.row,.qrow{grid-template-columns:1fr 1fr}.row .cov{grid-column:1/-1}.qr-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>骁清 FINN</b><span>内容后台 · PERSONAL CMS</span></div>
+  <div class="spacer"></div>
+  <button class="btn ghost" id="btnOpen">↗ 打开官网</button>
+  <button class="btn ghost" id="btnClear">清空本地修改</button>
+  <button class="btn" id="btnExport">⬇ 导出 JS</button>
+  <button class="btn primary" id="btnSave">💾 保存（即时生效）</button>
+</header>
+
+<nav class="tabs">
+  <div class="tab on" data-tab="lib">📁 作品集</div>
+  <div class="tab" data-tab="words">💬 行业观点</div>
+  <div class="tab" data-tab="qr">🔳 二维码</div>
+</nav>
+
+<main>
+  <div class="banner">
+    💡 <b>两种用法</b>：① <b>本地预览</b>——改完点「💾 保存」、打开官网刷新即可见（仅本机浏览器生效，换设备/清缓存就丢）；
+    ② <b>发布公网</b>——改完点「⬇ 导出 JS」下载 4 个文件（works-lib / words-lib / covers-data / qr-data），替换官网 assets/ 后重新部署，<b>所有人</b>都能看到更新。
+  </div>
+  <!-- 作品集 -->
+  <section class="pane on" id="pane-lib">
+    <div class="hint">六大业务域与旗下案例。改文字即可，封面可上传图片（自动生成标题卡兜底）。点「保存」后官网立即更新。</div>
+    <div id="libList"></div>
+    <button class="btn add" id="addGroup">＋ 新增业务域</button>
+  </section>
+
+  <!-- 行业观点 -->
+  <section class="pane" id="pane-words">
+    <div class="hint">林语面板的滚动观点。每行一条，可填「所属板块 / 小节 / 观点内容」。</div>
+    <div class="qrow head"><div>所属板块</div><div>小节</div><div>观点内容</div><div></div></div>
+    <div id="wordsList"></div>
+    <button class="btn add" id="addWord">＋ 新增观点</button>
+  </section>
+
+  <!-- 二维码 -->
+  <section class="pane" id="pane-qr">
+    <div class="hint">上传后替换联系页三张占位二维码。建议正方形、清晰、含Logo。</div>
+    <div class="qr-grid" id="qrGrid"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- 基础数据（与官网同源，提供初始内容） -->
+<script src="./assets/works/works-lib.js"></script>
+<script src="./assets/words/words-lib.js"></script>
+<script src="./assets/words/values-lib.js"></script>
+<script src="./assets/covers-data.js"></script>
+<script>
+"use strict";
+var OV_KEY='bsm_override';
+function $(s,p){return (p||document).querySelector(s);}
+function $all(s,p){return Array.prototype.slice.call((p||document).querySelectorAll(s));}
+function esc(s){return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* ---------- 状态 ---------- */
+var ov=null;
+try{ov=JSON.parse(localStorage.getItem(OV_KEY)||'null');}catch(e){ov=null;}
+var baseLib=(ov&&ov.lib)?ov.lib:window.LIB_DATA;
+var baseWords=(ov&&ov.words)?ov.words:window.WORDS;
+var baseCovers=(ov&&ov.covers)?ov.covers:(window.COVERS||{});
+var baseQR=(ov&&ov.qr)?ov.qr:{};
+var baseValues=(ov&&ov.values)?ov.values:(window.VALUES||[]);
+
+var state={
+  lib:JSON.parse(JSON.stringify(baseLib||{groups:[]})),
+  covers:JSON.parse(JSON.stringify(baseCovers||{})),
+  wordsRows:flattenWords(baseWords),
+  qr:JSON.parse(JSON.stringify(baseQR||{}))
+};
+
+function flattenWords(W){
+  var rows=[];
+  (W||[]).forEach(function(p){(p.sections||[]).forEach(function(sec){(sec.qs||[]).forEach(function(q){
+    rows.push({piece:p.t||'',section:sec.h||'',q:q||''});});});});
+  return rows;
+}
+function buildWords(rows){
+  var map={},order=[];
+  rows.forEach(function(r){
+    if(!r.piece||!r.q) return;
+    if(!map[r.piece]){map[r.piece]={t:r.piece,sections:{}};order.push(r.piece);}
+    var sec=r.section||'观点';
+    if(!map[r.piece].sections[sec])map[r.piece].sections[sec]=[];
+    map[r.piece].sections[sec].push(r.q);
+  });
+  return order.map(function(p){var o=map[p];
+    return {t:p,sections:Object.keys(o.sections).map(function(h){return {h:h,qs:o.sections[h]};})};});
+}
+
+/* ---------- 作品集渲染 ---------- */
+function renderLib(){
+  var box=$('#libList'); box.innerHTML='';
+  if(!state.lib.groups.length){box.innerHTML='<div class="empty">还没有业务域，点下方「新增业务域」。</div>';return;}
+  state.lib.groups.forEach(function(g,gi){
+    var card=document.createElement('div');card.className='grp';
+    var head=document.createElement('div');head.className='grp-head';
+    head.innerHTML=
+      '<input class="fld" data-g="'+gi+'" data-k="name" placeholder="业务域名称" value="'+esc(g.name)+'">'+
+      '<input class="fld" data-g="'+gi+'" data-k="en" placeholder="英文" value="'+esc(g.en)+'" style="max-width:160px">'+
+      '<input class="fld" data-g="'+gi+'" data-k="key" placeholder="key" value="'+esc(g.key)+'" style="max-width:110px">'+
+      '<button class="mini danger" data-delg="'+gi+'">删除业务域</button>';
+    card.appendChild(head);
+    var desc=document.createElement('textarea');desc.className='fld grp-desc';desc.placeholder='业务域简介';desc.value=(g.gdesc||'');
+    desc.setAttribute('data-g',gi);desc.setAttribute('data-k','gdesc');card.appendChild(desc);
+
+    var wr=document.createElement('div');
+    var h=document.createElement('div');h.className='row head';
+    h.innerHTML='<div>案例标题</div><div>封面key</div><div>描述</div><div>出品/平台</div><div>年份</div><div></div>';
+    wr.appendChild(h);
+    (g.works||[]).forEach(function(w,wi){
+      var r=document.createElement('div');r.className='row';
+      var cov=state.covers[w.c];
+      r.innerHTML=
+        '<input class="fld" data-g="'+gi+'" data-w="'+wi+'" data-k="t" value="'+esc(w.t)+'" placeholder="标题">'+
+        '<input class="fld" data-g="'+gi+'" data-w="'+wi+'" data-k="c" value="'+esc(w.c)+'" placeholder="key">'+
+        '<input class="fld" data-g="'+gi+'" data-w="'+wi+'" data-k="d" value="'+esc(w.d)+'" placeholder="描述">'+
+        '<input class="fld" data-g="'+gi+'" data-w="'+wi+'" data-k="by" value="'+esc(w.by)+'" placeholder="出品">'+
+        '<input class="fld" data-g="'+gi+'" data-w="'+wi+'" data-k="date" value="'+esc(w.date)+'" placeholder="年份">'+
+        '<div class="cov"><img src="'+(cov||'')+'" '+(cov?'':'style="display:none"')+' data-covimg="'+wi+'">'+
+        '<button class="mini" data-cov="'+gi+'-'+wi+'">传封面</button>'+
+        '<button class="mini danger" data-delw="'+gi+'-'+wi+'">✕</button></div>';
+      wr.appendChild(r);
+    });
+    card.appendChild(wr);
+    var add=document.createElement('button');add.className='btn add';add.textContent='＋ 新增案例';add.setAttribute('data-addw',gi);
+    card.appendChild(add);
+    box.appendChild(card);
+  });
+  bindLib();
+}
+function bindLib(){
+  $all('#libList input.fld,#libList textarea.fld').forEach(function(el){
+    el.addEventListener('input',function(){
+      var gi=+el.getAttribute('data-g'),k=el.getAttribute('data-k'),wi=el.getAttribute('data-w');
+      if(wi==null){state.lib.groups[gi][k]=el.value;}
+      else{state.lib.groups[gi].works[+wi][k]=el.value;}
+    });
+  });
+  $all('[data-delg]').forEach(function(b){b.addEventListener('click',function(){
+    state.lib.groups.splice(+b.getAttribute('data-delg'),1);renderLib();});});
+  $all('[data-delw]').forEach(function(b){b.addEventListener('click',function(){
+    var p=b.getAttribute('data-delw').split('-');var g=state.lib.groups[+p[0]],wi=+p[1];
+    var ck=g.works[wi].c; if(ck&&state.covers[ck])delete state.covers[ck];
+    g.works.splice(wi,1);renderLib();});});
+  $all('[data-addw]').forEach(function(b){b.addEventListener('click',function(){
+    var gi=+b.getAttribute('data-addw'),g=state.lib.groups[gi];
+    var n=(g.works||[]).length+1; g.works.push({t:'新案例',c:(g.key||'g')+('0'+n).slice(-2),d:'一句话描述',link:'#',by:'',date:'2026'});
+    renderLib();});});
+  $all('[data-cov]').forEach(function(b){b.addEventListener('click',function(){
+    var p=b.getAttribute('data-cov').split('-');var gi=+p[0],wi=+p[1];
+    var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+    inp.addEventListener('change',function(){
+      var f=inp.files[0];if(!f)return;var fr=new FileReader();
+      fr.onload=function(){var ck=state.lib.groups[gi].works[wi].c;state.covers[ck]=fr.result;renderLib();toast('封面已载入');};
+      fr.readAsDataURL(f);
+    });
+    inp.click();
+  });});
+}
+$('#addGroup').addEventListener('click',function(){
+  state.lib.groups.push({key:'new'+(state.lib.groups.length+1),name:'新业务域',en:'NEW',gdesc:'一句话简介',
+    works:[{t:'新案例',c:'new01',d:'描述',link:'#',by:'',date:'2026'}]});
+  renderLib();
+});
+
+/* ---------- 行业观点渲染 ---------- */
+function renderWords(){
+  var box=$('#wordsList');box.innerHTML='';
+  state.wordsRows.forEach(function(r,i){
+    var el=document.createElement('div');el.className='qrow';
+    el.innerHTML=
+      '<input class="fld" data-i="'+i+'" data-k="piece" value="'+esc(r.piece)+'" placeholder="板块(如 短视频)">'+
+      '<input class="fld" data-i="'+i+'" data-k="section" value="'+esc(r.section)+'" placeholder="小节">'+
+      '<input class="fld" data-i="'+i+'" data-k="q" value="'+esc(r.q)+'" placeholder="观点内容">'+
+      '<button class="mini danger" data-delq="'+i+'">✕</button>';
+    box.appendChild(el);
+  });
+  $all('#wordsList input.fld').forEach(function(el){el.addEventListener('input',function(){
+    state.wordsRows[+el.getAttribute('data-i')][el.getAttribute('data-k')]=el.value;});});
+  $all('[data-delq]').forEach(function(b){b.addEventListener('click',function(){
+    state.wordsRows.splice(+b.getAttribute('data-delq'),1);renderWords();});});
+}
+$('#addWord').addEventListener('click',function(){
+  state.wordsRows.push({piece:'短视频',section:'观点',q:'新观点一句话'});renderWords();
+});
+
+/* ---------- 二维码渲染 ---------- */
+var QR_SLOTS=[{k:'business',t:'商务合作',s:'商务洽谈 / 品牌全案'},{k:'talent',t:'达人入驻',s:'达人孵化 / 商单合作'},{k:'brand',t:'品牌咨询',s:'品牌全案 / 一般问询'}];
+function renderQR(){
+  var box=$('#qrGrid');box.innerHTML='';
+  QR_SLOTS.forEach(function(sl){
+    var el=document.createElement('div');el.className='qr-box';
+    el.innerHTML='<h3>'+sl.t+'</h3><p>'+sl.s+'</p>'+
+      '<div class="qr-drop" data-qr="'+sl.k+'">'+(state.qr[sl.k]?'<img src="'+state.qr[sl.k]+'">':'点击上传')+'</div>'+
+      '<button class="mini danger" data-qrclear="'+sl.k+'">清除</button>';
+    box.appendChild(el);
+  });
+  $all('[data-qr]').forEach(function(d){d.addEventListener('click',function(){
+    var k=d.getAttribute('data-qr');var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+    inp.addEventListener('change',function(){var f=inp.files[0];if(!f)return;var fr=new FileReader();
+      fr.onload=function(){state.qr[k]=fr.result;renderQR();toast('二维码已载入');};fr.readAsDataURL(f);});
+    inp.click();
+  });});
+  $all('[data-qrclear]').forEach(function(b){b.addEventListener('click',function(){
+    var k=b.getAttribute('data-qrclear');delete state.qr[k];renderQR();});});
+}
+
+/* ---------- 保存 / 导出 / 清空 ---------- */
+function currentOverride(){
+  var lib=JSON.parse(JSON.stringify(state.lib));lib.covers=state.covers;
+  return {lib:lib,words:buildWords(state.wordsRows),values:baseValues,qr:state.qr,covers:state.covers};
+}
+function save(){
+  localStorage.setItem(OV_KEY,JSON.stringify(currentOverride()));
+  toast('已保存 · 刷新官网即可见');
+}
+function download(txt,name){
+  var blob=new Blob([txt],{type:'text/javascript'});var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function exportJS(){
+  // 作品集（封面走 covers-data.js，此处不污染 lib）
+  var libExp=JSON.parse(JSON.stringify(state.lib));delete libExp.covers;
+  download('// 骁清 FINN · 作品集（后台导出）\nwindow.LIB_DATA='+JSON.stringify(libExp,null,1)+';\n','works-lib.js');
+  // 行业观点
+  var W=buildWords(state.wordsRows);
+  download('// 骁清 FINN · 思考金句（后台导出）\nwindow.WORDS='+JSON.stringify(W,null,1)+';\n','words-lib.js');
+  // 作品封面（覆盖 covers-data.js，含 base64 图）
+  download('// 骁清 FINN · 作品封面库（后台导出）\nwindow.COVERS='+JSON.stringify(state.covers,null,1)+';\n','covers-data.js');
+  // 联系页二维码（覆盖 qr-data.js）
+  download('// 骁清 FINN · 联系页二维码（后台导出）\nwindow.BSM_QR_DEFAULT='+JSON.stringify(state.qr,null,1)+';\n','qr-data.js');
+  toast('已导出 4 个文件 → 替换 assets 后重新部署');
+}
+$('#btnSave').addEventListener('click',save);
+$('#btnExport').addEventListener('click',exportJS);
+$('#btnClear').addEventListener('click',function(){
+  if(confirm('清空所有本地修改，官网恢复为文件原始内容？')){localStorage.removeItem(OV_KEY);toast('已清空');}
+});
+$('#btnOpen').addEventListener('click',function(){window.open('index.html','_blank');});
+
+/* ---------- tab 切换 ---------- */
+$all('.tab').forEach(function(t){t.addEventListener('click',function(){
+  $all('.tab').forEach(function(x){x.classList.remove('on');});t.classList.add('on');
+  $all('.pane').forEach(function(p){p.classList.remove('on');});
+  $('#pane-'+t.getAttribute('data-tab')).classList.add('on');
+});});
+
+/* ---------- toast ---------- */
+var toastTimer=null;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1800);}
+
+/* ---------- 启动 ---------- */
+renderLib();renderWords();renderQR();
+if(ov){toast('已载入上次本地修改');}
+</script>
+</body>
+</html>
